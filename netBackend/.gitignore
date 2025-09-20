@@ -1,0 +1,54 @@
+# .gitignore para proyectos ASP.NET Core
+# Archivos de compilación y dependencias
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Archivos de configuración de VS Code
+.vscode/
+
+# Archivos de configuración de Visual Studio
+.vs/
+
+# Archivos de migraciones temporales
+Migrations/
+
+# Archivos de paquetes NuGet
+*.nupkg
+# Paquetes NuGet descargados
+packages/
+# Archivos de bloqueo de paquetes
+project.lock.json
+project.fragment.lock.json
+
+# Archivos de configuración de entorno
+appsettings.*.json
+!appsettings.json
+
+# Archivos de log
+*.log
+
+# Archivos de publicación
+publish/
+
+# Archivos de test
+TestResults/
+
+# Archivos de usuario
+*.dbmdl
+*.pdb
+*.cache
+*.zip
+*.vspscc
+*.vssscc
+
+# Archivos de datos
+*.mdf
+*.ldf
+
+# Otros
+*.DS_Store
+Thumbs.db
