@@ -5,6 +5,7 @@ namespace netBackend.Modelos
         public int EstudianteId { get; set; }
         public int PersonaId { get; set; }
         public DateTime FechaNacimiento { get; set; }
-        public Persona Persona { get; set; }
+        // Hacer anulable para evitar validación implícita al deserializar
+        public Persona? Persona { get; set; }
     }
 }

@@ -1,0 +1,220 @@
+<div class="content-wrapper">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h1 class="h4 mb-1">Gestión de usuarios</h1>
+      <p class="text-muted mb-0">Administra quienes pueden acceder al sistema y sus roles.</p>
+    </div>
+    <button type="button" class="btn btn-primary shadow-sm" (click)="openCreateModal()" aria-label="Nuevo usuario" title="Nuevo usuario">
+      <i class="bi bi-plus-lg me-2"></i>Nuevo usuario
+    </button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>{{ success }}
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="success = null"></button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="error = null"></button>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p class="text-muted mb-0">Cargando usuarios...</p>
+      </div>
+
+      <div *ngIf="!loading && usuarios.length === 0" class="text-center py-5 text-muted">
+        <i class="bi bi-people display-5 d-block mb-3"></i>
+        <p class="mb-0">Aun no hay usuarios registrados.</p>
+      </div>
+
+      <div *ngIf="!loading && usuarios.length > 0" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th scope="col">Usuario</th>
+              <th scope="col">Correo</th>
+              <th scope="col" class="text-center">Rol</th>
+              <th scope="col" class="text-center">Estado</th>
+              <th scope="col" class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let usuario of usuarios; trackBy: trackByUsuarioId">
+              <td>
+                <span class="fw-semibold">{{ usuario.persona?.nombre || personaDisplay(usuario.personaId) }}</span>
+                <span class="text-muted d-block small">ID: {{ usuario.usuarioId }}</span>
+              </td>
+              <td>{{ usuario.persona?.email || 'Sin correo' }}</td>
+              <td class="text-center">
+                <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2">{{ usuario.rol }}</span>
+              </td>
+              <td class="text-center">
+                <span
+                  class="badge fw-semibold px-3 py-2"
+                  [ngClass]="usuario.isActivo ? 'bg-success-subtle text-success' : 'bg-secondary text-white'"
+                >
+                  {{ usuario.isActivo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="btn-group" role="group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEditModal(usuario)" aria-label="Editar usuario" title="Editar usuario">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="openDeleteModal(usuario)" aria-label="Eliminar usuario" title="Eliminar usuario">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show" *ngIf="showFormModal || showDeleteModal"></div>
+
+<ng-container *ngIf="showFormModal">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi" [ngClass]="modalMode === 'create' ? 'bi-person-plus' : 'bi-pencil-square'"></i>
+            <span class="ms-2">{{ modalMode === 'create' ? 'Nuevo usuario' : 'Editar usuario' }}</span>
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeModals()"></button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="submitForm()" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nombreInput" class="form-label">Nombre</label>
+                <input
+                  id="nombreInput"
+                  type="text"
+                  class="form-control"
+                  formControlName="personaNombre"
+                  title="Nombre de la persona"
+                  placeholder="Juan"
+                />
+                <div class="invalid-feedback" *ngIf="form.get('personaNombre')?.touched && form.get('personaNombre')?.invalid">Ingresa el nombre de la persona.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="apellidoInput" class="form-label">Apellido</label>
+                <input
+                  id="apellidoInput"
+                  type="text"
+                  class="form-control"
+                  formControlName="personaApellido"
+                  title="Apellido de la persona"
+                  placeholder="Pérez"
+                />
+                <div class="invalid-feedback" *ngIf="form.get('personaApellido')?.touched && form.get('personaApellido')?.invalid">Ingresa el apellido de la persona.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="emailInput" class="form-label">Correo electrónico</label>
+                <input
+                  id="emailInput"
+                  type="email"
+                  class="form-control"
+                  formControlName="personaEmail"
+                  title="Email de la persona"
+                  placeholder="juan@ejemplo.com"
+                />
+                <div class="invalid-feedback" *ngIf="form.get('personaEmail')?.touched && form.get('personaEmail')?.invalid">Ingresa un correo válido.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="rolSelect" class="form-label">Rol</label>
+                <select
+                  id="rolSelect"
+                  class="form-select"
+                  formControlName="rol"
+                  title="Selecciona un rol"
+                  [ngClass]="{ 'is-invalid': form.get('rol')?.touched && form.get('rol')?.invalid }"
+                >
+                  <option value="" disabled>Selecciona un rol</option>
+                  <option *ngFor="let rol of roles" [value]="rol">{{ rol }}</option>
+                </select>
+                <div class="invalid-feedback">Asigna un rol al usuario.</div>
+              </div>
+
+              <div class="col-md-6" *ngIf="form.get('rol')?.value === 'Estudiante'">
+                <label for="fechaNacimiento" class="form-label">Fecha de Nacimiento</label>
+                <input id="fechaNacimiento" type="date" class="form-control" formControlName="fechaNacimiento" />
+              </div>
+
+              <div class="col-md-6">
+                <label for="passwordInput" class="form-label">Contraseña</label>
+                <input
+                  id="passwordInput"
+                  type="password"
+                  class="form-control"
+                  formControlName="password"
+                  title="Contraseña en texto plano"
+                  [placeholder]="modalMode === 'create' ? 'Ingresa una contraseña' : 'Dejar vacio para conservar'"
+                />
+                <div class="form-text">
+                  El usuario introduce la contraseña en texto plano. El backend la almacenará de forma segura.
+                </div>
+                <div class="invalid-feedback" *ngIf="form.get('password')?.touched && form.get('password')?.errors?.['minlength']">La contraseña debe tener al menos 6 caracteres.</div>
+              </div>
+
+              <div class="col-12">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" formControlName="isActivo" id="usuarioActivo" />
+                  <label class="form-check-label" for="usuarioActivo">Usuario activo</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeModals()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving">
+              <span class="spinner-border spinner-border-sm me-2" *ngIf="saving" role="status"></span>
+              {{ modalMode === 'create' ? 'Guardar' : 'Actualizar' }} usuario
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="showDeleteModal && selectedUsuario">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title text-danger">
+            <i class="bi bi-trash me-2"></i>Eliminar usuario
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeModals()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">
+            Confirma que deseas eliminar al usuario
+            <span class="fw-semibold">{{ personaDisplay(selectedUsuario.personaId) }}</span>.
+            Esta accion no se puede deshacer.
+          </p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeModals()">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="saving">
+            <span class="spinner-border spinner-border-sm me-2" *ngIf="saving" role="status"></span>
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

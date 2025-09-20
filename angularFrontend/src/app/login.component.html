@@ -1,0 +1,26 @@
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+  <div class="card shadow-lg p-4 login-card">
+    <div class="text-center mb-4">
+      <i class="bi bi-person-circle display-1 text-primary mb-2"></i>
+      <h2 class="fw-bold">Iniciar Sesión</h2>
+      <p class="text-muted">Accede a tu cuenta para continuar</p>
+    </div>
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+      <div class="mb-3">
+        <label for="email" class="form-label">Correo electrónico</label>
+        <input type="email" id="email" class="form-control" formControlName="email" placeholder="ejemplo@correo.com" required>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Contraseña</label>
+        <input type="password" id="password" class="form-control" formControlName="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="loginForm.invalid || loading">
+        <span *ngIf="!loading">Ingresar</span>
+        <span *ngIf="loading"><span class="spinner-border spinner-border-sm"></span> Procesando...</span>
+      </button>
+      <div *ngIf="error" class="alert alert-danger mt-3" role="alert">
+        {{ error }}
+      </div>
+    </form>
+  </div>
+</div>

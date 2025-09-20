@@ -1,0 +1,44 @@
+/* Estilos para dashboard */
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Header/navbar */
+.navbar {
+  background-color: #ffffff;
+}
+.navbar-brand {
+  font-size: 1.5rem;
+  color: #4f8cff;
+}
+.navbar-nav .nav-link {
+  color: #555555;
+  margin-left: 1rem;
+}
+.navbar-nav .nav-link:hover {
+  color: #4f8cff;
+}
+
+/* Sidebar */
+.sidebar {
+  border-right: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
+}
+.sidebar .nav-link {
+  color: #333333;
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+}
+.sidebar .nav-link.active {
+  background-color: #4f8cff;
+  color: #ffffff;
+}
+.sidebar .nav-link:hover {
+  background-color: #e9ecef;
+}
+
+/* Content */
+main {
+  background-color: #ffffff;
+}

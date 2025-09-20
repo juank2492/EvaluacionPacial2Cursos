@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.content-wrapper {
+  background: linear-gradient(180deg, #f8f9fb 0%, #ffffff 100%);
+  padding: 2rem;
+  border-radius: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 576px) {
+  .content-wrapper {
+    padding: 1.5rem;
+}
+  }
+
+.summary-card {
+  border: none;
+  border-radius: 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  color: inherit;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1.5rem 3rem rgba(15, 23, 42, 0.12);
+}
+
+.icon-circle {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: rgba(13, 110, 253, 0.15);
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(3px);
+  z-index: 10;
+}

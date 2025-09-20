@@ -7,7 +7,7 @@ namespace netBackend.Modelos
         public int EstudianteId { get; set; }
         public DateTime FechaInscripcion { get; set; }
         public string Estado { get; set; }
-        public Curso Curso { get; set; }
-        public Estudiante Estudiante { get; set; }
+        public Curso? Curso { get; set; }
+        public Estudiante? Estudiante { get; set; }
     }
 }

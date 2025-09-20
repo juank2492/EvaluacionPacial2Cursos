@@ -1,0 +1,38 @@
+/* stylelint-disable */
+/* CSS para CursosComponent */
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.content-wrapper {
+  background-color: #f8f9fb;
+  padding: 2rem;
+  border-radius: 1.25rem;
+}
+
+@media (max-width: 576px) {
+  .content-wrapper {
+    padding: 1.25rem;
+  }
+}
+
+.table > :not(caption) > * > * {
+  padding: 1rem 1.25rem;
+}
+
+.table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6c757d;
+}
+
+textarea.form-control {
+  resize: vertical;
+}
+
+.modal .modal-footer {
+  border-top: none;
+}

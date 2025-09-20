@@ -1,0 +1,182 @@
+<div class="content-wrapper">
+  <div class="d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h1 class="h4 mb-1">Gestion de cursos</h1>
+      <p class="text-muted mb-0">Crea, edita y organiza la oferta educativa disponible.</p>
+    </div>
+    <button type="button" class="btn btn-primary shadow-sm" (click)="openCreateModal()">
+      <i class="bi bi-plus-lg me-2"></i>Nuevo curso
+    </button>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>{{ success }}
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="success = null"></button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="error = null"></button>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p class="text-muted mb-0">Cargando cursos...</p>
+      </div>
+
+      <div *ngIf="!loading && cursos.length === 0" class="text-center py-5 text-muted">
+        <i class="bi bi-journal-bookmark display-5 d-block mb-3"></i>
+        <p class="mb-0">Aun no hay cursos registrados.</p>
+      </div>
+
+      <div *ngIf="!loading && cursos.length > 0" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th scope="col">Curso</th>
+              <th scope="col">Descripcion</th>
+              <th scope="col" class="text-center">Inicio</th>
+              <th scope="col" class="text-center">Fin</th>
+              <th scope="col" class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let curso of cursos; trackBy: trackByCursoId">
+              <td>
+                <span class="fw-semibold">{{ curso.nombre }}</span>
+                <span class="text-muted d-block small">ID: {{ curso.cursoId }}</span>
+              </td>
+              <td>{{ curso.descripcion }}</td>
+              <td class="text-center">{{ curso.fechaInicio | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-center">{{ curso.fechaFin | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-end">
+                <div class="btn-group" role="group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEditModal(curso)" aria-label="Editar curso">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="openDeleteModal(curso)" aria-label="Eliminar curso">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show" *ngIf="showFormModal || showDeleteModal"></div>
+
+<ng-container *ngIf="showFormModal">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi" [ngClass]="modalMode === 'create' ? 'bi-journal-plus' : 'bi-pencil-square'"></i>
+            <span class="ms-2">{{ modalMode === 'create' ? 'Nuevo curso' : 'Editar curso' }}</span>
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeModals()"></button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="submitForm()" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input
+                  id="nombre"
+                  type="text"
+                  class="form-control"
+                  formControlName="nombre"
+                  maxlength="100"
+                  placeholder="Nombre del curso"
+                  title="Nombre del curso"
+                  [ngClass]="{ 'is-invalid': form.get('nombre')?.touched && form.get('nombre')?.invalid }"
+                />
+                <div class="invalid-feedback">Ingresa el nombre del curso.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Fecha de inicio</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="fechaInicio"
+                  placeholder="Selecciona la fecha de inicio"
+                  title="Fecha de inicio del curso"
+                  [ngClass]="{ 'is-invalid': form.get('fechaInicio')?.touched && form.get('fechaInicio')?.invalid }"
+                />
+                <div class="invalid-feedback">Selecciona la fecha de inicio.</div>
+              </div>
+              <div class="col-12">
+                <label for="descripcion" class="form-label">Descripción</label>
+                <textarea
+                  id="descripcion"
+                  rows="3"
+                  class="form-control"
+                  formControlName="descripcion"
+                  maxlength="255"
+                  placeholder="Describe brevemente el contenido"
+                  title="Descripción del curso"
+                  [ngClass]="{ 'is-invalid': form.get('descripcion')?.touched && form.get('descripcion')?.invalid }"
+                ></textarea>
+                <div class="invalid-feedback">Incluye una descripcion del curso.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Fecha de fin</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="fechaFin"
+                  placeholder="Selecciona la fecha de fin"
+                  title="Fecha de finalización del curso"
+                  [ngClass]="{ 'is-invalid': form.get('fechaFin')?.touched && form.get('fechaFin')?.invalid }"
+                />
+                <div class="invalid-feedback">Selecciona la fecha de finalizacion.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeModals()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving">
+              <span class="spinner-border spinner-border-sm me-2" *ngIf="saving" role="status"></span>
+              {{ modalMode === 'create' ? 'Guardar' : 'Actualizar' }} curso
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="showDeleteModal && selectedCurso">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title text-danger">
+            <i class="bi bi-trash me-2"></i>Eliminar curso
+          </h5>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeModals()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">
+            Confirma que deseas eliminar el curso
+            <span class="fw-semibold">{{ selectedCurso.nombre }}</span>.
+            Esta accion no se puede deshacer.
+          </p>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeModals()">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmDelete()" [disabled]="saving">
+            <span class="spinner-border spinner-border-sm me-2" *ngIf="saving" role="status"></span>
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

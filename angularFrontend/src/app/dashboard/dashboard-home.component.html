@@ -1,0 +1,41 @@
+<div class="content-wrapper position-relative">
+  <div class="d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h4 mb-1">Panel general</h1>
+      <p class="text-muted mb-0">Resumen rapido de la actividad del campus virtual.</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary shadow-sm" (click)="loadSummary()" [disabled]="loading">
+      <span class="spinner-border spinner-border-sm me-2" *ngIf="loading" role="status"></span>
+      Actualizar datos
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="error = null"></button>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-md-6 col-xl-3" *ngFor="let card of summary">
+      <a [routerLink]="card.route" class="card summary-card h-100 text-decoration-none shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-start justify-content-between">
+            <div>
+              <p class="text-muted text-uppercase small mb-2">{{ card.title }}</p>
+              <h2 class="display-6 fw-semibold mb-1">{{ card.value }}</h2>
+              <p class="text-muted small mb-0">{{ card.description }}</p>
+            </div>
+            <div class="icon-circle" [ngClass]="accentClass(card.accent)">
+              <i class="bi fs-4" [ngClass]="card.icon"></i>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="loading-overlay d-flex flex-column align-items-center justify-content-center" *ngIf="loading">
+    <div class="spinner-border text-primary mb-3" role="status"></div>
+    <p class="text-muted mb-0">Sincronizando datos...</p>
+  </div>
+</div>
